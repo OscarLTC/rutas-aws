@@ -1,0 +1,16 @@
+export const terms = [
+  ['Availability Zone (AZ)', 'Zona de disponibilidad', 'Uno o más centros de datos aislados dentro de una región.'],
+  ['CIDR block', 'Rango de direcciones IP', '10.0.0.0/16 es más grande que 10.0.0.0/24.'],
+  ['Egress / Ingress', 'Salida / entrada', 'El sentido del tráfico respecto a tu red.'],
+  ['Ephemeral ports', 'Puertos temporales', 'Los que usa el cliente para recibir la respuesta.'],
+  ['Failover', 'Cambio automático al respaldo', 'Lo que hace RDS Multi-AZ cuando falla la principal.'],
+  ['Health check', 'Comprobación de estado', 'Así sabe el balanceador a quién no enviar tráfico.'],
+  ['Highly available', 'Alta disponibilidad', 'Si aparece en la pregunta, piensa en varias zonas.'],
+  ['Least operational overhead', 'Menor carga operativa', 'Pista para elegir un servicio administrado.'],
+  ['Most cost-effective', 'Más rentable', 'La opción más barata que cumple todos los requisitos.'],
+  ['On-premises', 'En tus propias instalaciones', 'La oficina o el centro de datos de la empresa.'],
+  ['Route table', 'Tabla de rutas', 'Decide a dónde va cada paquete.'],
+  ['Single point of failure', 'Punto único de falla', 'Una pieza que, si cae, tumba todo.'],
+  ['Stateful / Stateless', 'Con memoria / sin memoria', 'Security Group / Network ACL.'],
+  ['Throughput', 'Volumen de datos por segundo', 'No es lo mismo que latency, el tiempo de espera.'],
+];

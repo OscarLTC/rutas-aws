@@ -1,0 +1,22 @@
+// The analogy here is a building with a front desk, passes and keys.
+export const stations = {
+  person: { name: 'Persona', like: 'Alguien que llega a la recepción del edificio.', does: 'Quiere usar algo en AWS o en tu aplicación. Primero debe identificarse.', exam: 'Empleados: IAM Identity Center. Usuarios de tu app: Amazon Cognito.' },
+  hacker: { name: 'Atacante', like: 'Alguien que prueba todas las puertas.', does: 'Busca claves expuestas, permisos de más y fallas en la web.', exam: 'Reduce el daño con roles, MFA y permisos mínimos.' },
+  iam: { name: 'AWS IAM', like: 'La recepción: comprueba tu identidad y sabe a dónde puedes ir.', does: 'Administra usuarios, grupos, roles y políticas. Es global y no tiene costo.', exam: 'La respuesta suele seguir least privilege: solo lo necesario.' },
+  sts: { name: 'AWS STS', like: 'La máquina que imprime pases de visita con hora de salida.', does: 'Entrega credenciales temporales a quien asume un rol.', exam: 'Credenciales temporales o AssumeRole: piensa en STS.' },
+  ec2: { name: 'Tu aplicación', like: 'Un trabajador que necesita su pase, igual que una persona.', does: 'Corre en EC2, ECS o Lambda y pide datos a otros servicios.', exam: 'Dale un rol. Nunca guardes access keys en el código.' },
+  policy: { name: 'Políticas de IAM', like: 'El reglamento: dice qué puertas puedes abrir.', does: 'Son documentos JSON con Allow o Deny sobre acciones y recursos.', exam: 'Un Deny explícito siempre gana. Sin un Allow, no hay acceso.' },
+  role: { name: 'Rol de IAM', like: 'Un chaleco de trabajo: te lo pones y tienes sus permisos.', does: 'Es una identidad sin contraseña que se asume por un tiempo.', exam: 'Úsalo para servicios de AWS y para acceso entre cuentas.' },
+  s3: { name: 'Amazon S3', like: 'El archivo del edificio, con su propia lista de visitas.', does: 'Guarda objetos. Además de IAM, cada bucket puede tener su bucket policy.', exam: 'Block Public Access evita que un bucket quede público por error.' },
+  kms: { name: 'AWS KMS', like: 'El cerrajero: abre lo que tienes permiso de abrir, pero no presta la llave maestra.', does: 'Crea y controla las claves que cifran tus datos.', exam: 'Si piden controlar y auditar las claves, piensa en una customer managed key.' },
+  cloudfront: { name: 'Amazon CloudFront', like: 'Recepciones repartidas por todo el mundo.', does: 'Entrega tu contenido desde un lugar cercano al usuario.', exam: 'Su certificado de ACM debe estar en us-east-1.' },
+  waf: { name: 'AWS WAF', like: 'El guardia que abre los paquetes y mira qué hay dentro.', does: 'Filtra peticiones web según su contenido, su origen o su frecuencia.', exam: 'SQL injection, XSS o límites por IP: esta es la respuesta.' },
+  alb: { name: 'Application Load Balancer', like: 'El recepcionista que reparte a los visitantes.', does: 'Recibe HTTPS y envía las peticiones a servidores sanos.', exam: 'WAF puede asociarse a un ALB, no a un NLB.' },
+  secrets: { name: 'AWS Secrets Manager', like: 'Una caja fuerte que cambia su combinación sola.', does: 'Guarda credenciales, controla quién las lee y puede rotarlas.', exam: 'Rotación automática de credenciales: elige este servicio.' },
+  authn: { icon: 'mfa', name: 'Autenticación', like: 'Mostrar tu documento en la recepción.', does: 'Responde a la pregunta: ¿quién eres?', exam: 'En inglés es authentication. MFA la hace más fuerte.' },
+  authz: { icon: 'policy', name: 'Autorización', like: 'Ver qué puertas abre tu pase.', does: 'Responde a la pregunta: ¿qué puedes hacer?', exam: 'En inglés es authorization. La deciden las políticas.' },
+  account: { icon: 'office', name: 'Cuenta de AWS', like: 'Un edificio completo, con su propia recepción.', does: 'Separa recursos, permisos y facturación.', exam: 'Para aislar equipos o entornos, usa varias cuentas con AWS Organizations.' },
+  trust: { name: 'Trust policy', like: 'La lista de quién puede ponerse el chaleco.', does: 'Indica qué personas, cuentas o servicios pueden asumir un rol.', exam: 'La trust policy dice quién. La permissions policy dice qué.' },
+  shield: { name: 'AWS Shield', like: 'El control de multitudes en la entrada.', does: 'Protege de los ataques DDoS. Standard está incluido; Advanced es de pago.', exam: 'Equipo de respuesta y protección de costos ante DDoS: Shield Advanced.' },
+  vpc: { name: 'VPC', like: 'Tu condominio cerrado dentro de la ciudad.', does: 'Es tu red privada en AWS.', exam: 'Los controles de red se suman a los de IAM; no los reemplazan.' },
+};

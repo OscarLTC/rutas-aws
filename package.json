@@ -1,0 +1,11 @@
+{
+  "name": "aws-routes",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "dev:lan": "node scripts/serve.mjs --lan",
+    "test": "node --test"
+  }
+}

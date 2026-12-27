@@ -25,7 +25,7 @@ npm run dev:lan  # also reachable from a phone on the same Wi-Fi
 npm test
 ```
 
-Installing it on a phone and using it offline needs HTTPS, so deploy the folder to any static host.
+Every push to `main` is deployed to Vercel. Installing the app on a phone and using it offline needs HTTPS, so use the live URL for that.
 
 ## Structure
 

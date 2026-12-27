@@ -4,6 +4,21 @@
 
 A small PWA for studying AWS networking, security, high availability, storage and costs (Solutions Architect Associate). The interface is in Spanish and key terms stay in English. No framework, no build step, no dependencies.
 
+![Home screens of the four modules: networking, security, high availability, and data and costs](docs/modules.webp)
+
+## How it teaches
+
+![An animated flow, the same kind of map showing a failure, a solved challenge and a visual comparison](docs/learning.webp)
+
+- **Flows:** follow a request step by step on an animated map, then see what breaks it.
+- **Challenges:** complete an architecture with the right service.
+- **Comparisons:** two similar services side by side, each with its own animation.
+- **Review:** 5-minute sessions with spaced repetition.
+
+The questions are original, not official AWS exam questions.
+
+## Development
+
 ```bash
 npm run dev      # http://localhost:4173
 npm run dev:lan  # also reachable from a phone on the same Wi-Fi

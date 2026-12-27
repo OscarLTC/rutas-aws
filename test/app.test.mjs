@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { cards, grade, buildSession, dueCards, streak, SESSION_SIZE } from '../src/review.mjs';
+import { cards, grade, buildSession, dueCards, streak, ofModule, ofSection, SESSION_SIZE } from '../src/review.mjs';
 import { modules } from '../src/content/modules.mjs';
+import { course } from '../src/content/course.mjs';
 import { iconColor, glyph } from '../src/icons.mjs';
 import { pictures } from '../src/scenes.mjs';
 import { trips } from '../src/route.mjs';
@@ -25,7 +26,7 @@ test('correct answers space out and a miss resets', () => {
 
 test('sessions put due cards first and skip scheduled ones', () => {
   const progress = { [cards[3].id]: { box: 1, due: 10 }, [cards[4].id]: { box: 1, due: 999 } };
-  const session = buildSession(progress, 100, 'iam');
+  const session = buildSession(progress, 100, ofModule('iam'));
   assert.equal(session.length, SESSION_SIZE);
   assert.equal(session[0].id, cards[3].id);
   assert.ok(!session.some((c) => c.id === cards[4].id));
@@ -84,6 +85,21 @@ test('item ids are unique across modules, since progress is stored by id', () =>
     const ids = modules.flatMap((m) => m[key].map((x) => x.id));
     assert.equal(new Set(ids).size, ids.length, key);
   }
+});
+
+test('the course covers every item once it exists, and names only real ones', () => {
+  for (const key of ['flows', 'challenges', 'comparisons', 'questions']) {
+    const known = modules.flatMap((m) => m[key].map((x) => x.id)).sort();
+    assert.deepEqual(course.flatMap((s) => s[key]).sort(), known, key);
+  }
+  for (const s of course) assert.ok(s.missing || s.note || [s.flows, s.challenges, s.comparisons, s.questions].some((l) => l.length), s.id);
+});
+
+test('a section review uses only the cards of that section', () => {
+  const section = course.find((s) => s.id === '9'), other = cards.find((c) => c.id === 'block-ip');
+  const session = buildSession({ [other.id]: { box: 1, due: 0 } }, 100, ofSection(section), true);
+  assert.equal(session.length, SESSION_SIZE);
+  assert.ok(session.every(ofSection(section)));
 });
 
 test('every icon in use exists', () => {

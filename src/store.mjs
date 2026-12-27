@@ -1,5 +1,5 @@
 const KEY = 'aws-routes:v1';
-const empty = { cards: {}, done: {}, days: [], module: 'vpc' };
+const empty = { cards: {}, done: {}, days: [], module: 'vpc', course: null };
 
 function load() {
   try {

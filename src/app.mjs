@@ -1,5 +1,6 @@
 import { modules } from './content/modules.mjs';
-import { buildSession, dueCards, grade, shuffle, streak, dayKey, SESSION_SIZE } from './review.mjs';
+import { course } from './content/course.mjs';
+import { buildSession, dueCards, grade, shuffle, streak, dayKey, ofModule, ofSection } from './review.mjs';
 import { badge, symbol } from './icons.mjs';
 import { mapSvg, createMap } from './map.mjs';
 import { sceneSvg, pictures } from './scenes.mjs';
@@ -13,6 +14,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let cleanup = () => {};
 // The module on screen. Links to an item switch to the module that owns it.
 let current = modules.find((m) => m.id === state.module) ?? modules[0];
+// The course page an item was opened from, to go back there instead of to its list.
+let origin = null, lastHash = '';
 
 function setModule(module) {
   current = module;
@@ -72,12 +75,18 @@ const doneCount = (prefix, list) => list.filter((x) => state.done[`${prefix}:${x
 // The route of a flow as a row of icons.
 const routeIcons = (flow) => `<i class="route">${[...new Set(flow.steps.flatMap((s) => [].concat(s.via ?? [], s.at)).map((id) => flow.map.nodes[id].kind))].map(badge).join('')}</i>`;
 
-function lineList(prefix, list, describe, extra = () => '') {
-  return `<ol class="line">${list.map((x) => {
-    const done = state.done[`${prefix}:${x.id}`];
-    return `<li style="--i:${list.indexOf(x)}" class="${done ? 'done' : ''}"><a href="#/${prefix}/${x.id}"><b>${x.title ?? `${x.a} vs. ${x.b}`}</b><span>${describe(x)}${extra(x)}</span>${done ? '<em>Completado</em>' : ''}</a></li>`;
-  }).join('')}</ol>`;
-}
+const describe = {
+  flows: (f) => f.summary + routeIcons(f),
+  challenges: (c) => c.brief,
+  compare: (c) => c.facts.map((f) => f.topic).join(', '),
+};
+
+const line = (items) => `<ol class="line">${items.map(([prefix, x], i) => {
+  const done = state.done[`${prefix}:${x.id}`];
+  return `<li style="--i:${i}" class="${done ? 'done' : ''}"><a href="#/${prefix}/${x.id}"><b>${x.title ?? `${x.a} vs. ${x.b}`}</b><span>${describe[prefix](x)}</span>${done ? '<em>Completado</em>' : ''}</a></li>`;
+}).join('')}</ol>`;
+const lineList = (prefix, list) => line(list.map((x) => [prefix, x]));
+const backLink = (href, text) => `<a class="back" href="${origin ?? href}">${origin ? 'Volver a mi curso' : text}</a>`;
 
 /* ---------- Views ---------- */
 
@@ -85,17 +94,60 @@ function homeView() {
   const { flows, challenges, comparisons } = current;
   const now = Date.now(), due = dueCards(state.cards, now).length;
   const next = flows.find((f) => !state.done[`flows:${f.id}`]);
-  const row = (href, title, text, done, total) => `<li class="${done === total ? 'done' : ''}"><a href="${href}"><b>${title}</b><span>${text}</span><em>${done} de ${total}</em></a></li>`;
+  const row = (href, title, text, done, total) => `<li class="${total && done === total ? 'done' : ''}"><a href="${href}"><b>${title}</b><span>${text}</span>${total ? `<em>${done} de ${total}</em>` : ''}</a></li>`;
+  const section = courseSection();
   main.innerHTML = `<section class="hero"><div>${moduleSwitch()}<h1>${current.title}</h1>
     <p>${due ? `Tienes ${due} ${due === 1 ? 'tarjeta' : 'tarjetas'} para repasar hoy.` : next ? current.intro : 'Terminaste los flujos. Mantén fresco lo aprendido.'}</p>
     <div class="actions">${next ? `<a class="button" href="#/flows/${next.id}">${doneCount('flows', flows) ? 'Seguir con' : 'Empezar'}: ${next.title}</a>` : ''}
     <a class="button ${next ? 'ghost' : ''}" href="#/review">Repaso de 5 minutos</a></div></div>
     ${pictures[current.id]()}</section>
     <section class="wrap"><h2>Tu recorrido</h2><ol class="line">
+    ${row('#/course', 'Mi curso', section ? `Vas en la sección ${section.id}: ${section.title}.` : 'Dime en qué sección vas y te muestro qué estudiar aquí.')}
     ${row('#/flows', 'Flujos', 'Sigue cada petición paso a paso y descubre qué la detiene.', doneCount('flows', flows), flows.length)}
     ${row('#/challenges', 'Retos', 'Completa la arquitectura con el servicio correcto.', doneCount('challenges', challenges), challenges.length)}
     ${row('#/compare', 'Comparar', 'Distingue los servicios que más se confunden.', doneCount('compare', comparisons), comparisons.length)}
+    ${row('#/terms', 'Términos', 'Las palabras en inglés que verás en el curso y el examen.')}
     </ol></section>`;
+}
+
+const courseSection = () => course.find((s) => s.id === state.course);
+
+// The items of a section as [route prefix, item], in study order.
+function sectionItems(section) {
+  const pick = (prefix, key) => section[key].map((id) => [prefix, modules.flatMap((m) => m[key]).find((x) => x.id === id)]);
+  return { before: pick('flows', 'flows'), after: [...pick('challenges', 'challenges'), ...pick('compare', 'comparisons')] };
+}
+
+function sectionBody(section) {
+  const { before, after } = sectionItems(section);
+  const review = section.questions.length || section.comparisons.length;
+  return `${before.length ? `<h2>Antes de las clases</h2>${line(before)}` : ''}
+    ${after.length ? `<h2>Después de las clases</h2>${line(after)}` : ''}
+    ${section.note ? `<p class="note">${section.note}</p>` : ''}
+    ${section.missing ? `<p class="note"><b>Todavía no está en la app</b>Apóyate en el curso para ${section.missing}.</p>` : ''}
+    ${review ? `<a class="button ghost" href="#/review/${section.id}">Repasar esta sección</a>` : ''}`;
+}
+
+function courseView(id) {
+  const now = courseSection(), shown = course.find((s) => s.id === id);
+  const moveTo = (section) => { state.course = section.id; save(); if (location.hash === '#/course') transition(() => { route(); main.focus({ preventScroll: true }); }); else location.hash = '#/course'; };
+  if (shown && shown !== now) {
+    main.innerHTML = `<section class="wrap course"><a class="back" href="#/course">Toda la ruta</a><p class="kicker">Sección ${shown.id}</p><h1>${shown.title}</h1>
+      <div class="actions"><button id="here">Voy en esta sección</button></div>${sectionBody(shown)}</section>`;
+    return on('#here', () => moveTo(shown));
+  }
+  const at = course.indexOf(now), next = now && course[at + 1];
+  const rows = course.map((s, i) => {
+    const { before, after } = sectionItems(s), items = [...before, ...after];
+    const done = items.filter(([prefix, x]) => state.done[`${prefix}:${x.id}`]).length;
+    const label = i === at ? 'Vas aquí' : items.length ? `${done} de ${items.length}` : '';
+    return `<li style="--i:${Math.min(i, 8)}" class="${i < at ? 'done' : i === at ? 'here' : ''}"><a href="#/course/${s.id}" ${i === at ? 'aria-current="step"' : ''}><b>${s.id}. ${s.title}</b><em>${label}</em></a></li>`;
+  }).join('');
+  main.innerHTML = `<section class="wrap course">${now
+    ? `<p class="kicker">Vas en la sección ${now.id}</p><h1>${now.title}</h1>${sectionBody(now)}${next ? `<div class="advance"><button id="advance">Terminé esta sección</button><span>Sigue: ${next.title}</span></div>` : ''}<h2>Toda la ruta</h2>`
+    : '<h1>Mi curso</h1><p>Toca la sección en la que vas de tu curso de Udemy. Aquí verás qué estudiar antes y después de cada clase.</p>'}
+    <ol class="line compact">${rows}</ol></section>`;
+  on('#advance', (b) => { celebrate(b); markStudied(); moveTo(next); });
 }
 
 const listView = (title, intro, list) => { main.innerHTML = `<section class="wrap">${moduleSwitch()}<h1>${title}</h1><p>${intro}</p>${list}</section>`; };
@@ -115,7 +167,7 @@ function checkpoint(step, map) {
 
 function flowView(flow) {
   let mode = 'normal', index = 0, playing = false, timer = 0;
-  main.innerHTML = `<section class="wrap flow"><div><a class="back" href="#/flows">Todos los flujos</a><h1>${flow.title}</h1>
+  main.innerHTML = `<section class="wrap flow"><div>${backLink('#/flows', 'Todos los flujos')}<h1>${flow.title}</h1>
     <div class="tabs"><button data-mode="normal">Así funciona</button><button data-mode="whatIf">¿Qué pasa si…?</button></div>
     <div id="panel"></div></div><figure>${mapSvg(flow.map)}<figcaption>Toca una estación para saber qué es.
     <span>${flow.map.info.map(([k, label]) => `<button data-info="${k}">${label}</button>`).join('')}</span></figcaption></figure></section>`;
@@ -164,7 +216,7 @@ function flowView(flow) {
     if (mode === 'normal') return open('whatIf');
     markStudied(`flows:${flow.id}`);
     celebrate($('#next'));
-    location.hash = '#/flows';
+    location.hash = origin ?? '#/flows';
   }
 
   function render(animate) {
@@ -229,9 +281,9 @@ function challengeView(challenge) {
       return `<li style="--i:${i + 1}" class="${result ? (wrong ? 'wrong' : 'right') : ''}"><button class="slot" ${name(placed[i])} data-slot="${i}" ${placed[i] && result !== 'solved' ? '' : 'disabled'}>${placed[i] ?? 'Falta una pieza'}</button></li>`;
     }).join('');
     const full = placed.every(Boolean);
-    main.innerHTML = `<section class="wrap challenge"><div><a class="back" href="#/challenges">Todos los retos</a><h1>${challenge.title}</h1><p class="brief">${challenge.brief}</p><ol class="stations ${result === 'solved' ? 'live' : ''}">${stations}</ol></div>
+    main.innerHTML = `<section class="wrap challenge"><div>${backLink('#/challenges', 'Todos los retos')}<h1>${challenge.title}</h1><p class="brief">${challenge.brief}</p><ol class="stations ${result === 'solved' ? 'live' : ''}">${stations}</ol></div>
       <div>${result === 'solved'
-        ? `<div class="feedback"><p><b>Resuelto.</b> ${rich(challenge.why)}</p><a class="button" href="#/challenges">Ver más retos</a></div>`
+        ? `<div class="feedback"><p><b>Resuelto.</b> ${rich(challenge.why)}</p><a class="button" href="${origin ?? '#/challenges'}">${origin ? 'Volver a mi curso' : 'Ver más retos'}</a></div>`
         : `<h2>Elige en orden</h2><div class="tray">${tray.map((t) => `<button class="option" data-piece="${t}" ${placed.includes(t) ? 'hidden' : name(t)} ${full ? 'disabled' : ''}>${t}</button>`).join('')}</div>
         <div class="feedback" aria-live="polite">${result === 'wrong' ? '<p><b>Casi.</b> Toca las piezas marcadas para quitarlas y prueba otra.</p>' : full ? '' : '<p>Toca una pieza colocada si quieres quitarla.</p>'}${full && !result ? '<button id="check">Comprobar</button>' : ''}</div>`}</div></section>`;
     on('[data-piece]', (b) => {
@@ -258,15 +310,16 @@ function challengeView(challenge) {
 }
 
 function compareView(c) {
-  main.innerHTML = `<section class="wrap"><a class="back" href="#/compare">Todas las comparaciones</a><h1>${c.a} vs. ${c.b}</h1><p class="tip">${rich(c.tip)}</p>
+  main.innerHTML = `<section class="wrap">${backLink('#/compare', 'Todas las comparaciones')}<h1>${c.a} vs. ${c.b}</h1><p class="tip">${rich(c.tip)}</p>
     <div class="scenes">${current.scenes[c.id].map((s, i) => `<figure><figcaption><b>${i ? c.b : c.a}</b>${s.say}</figcaption>${sceneSvg(s)}</figure>`).join('')}</div>
     <div class="versus"><b>${c.a}</b><b>${c.b}</b>${c.facts.map((f) => `<h2>${f.topic}</h2><p>${f.a}</p><p>${f.b}</p>`).join('')}</div>
     <button id="understood">Entendido</button></section>`;
-  on('#understood', () => { markStudied(`compare:${c.id}`); location.hash = '#/compare'; });
+  on('#understood', () => { markStudied(`compare:${c.id}`); location.hash = origin ?? '#/compare'; });
 }
 
-function reviewView() {
-  const queue = buildSession(state.cards, Date.now(), current.id);
+// The daily review or, with a course section, only its cards.
+function reviewView(section) {
+  const queue = section ? buildSession(state.cards, Date.now(), ofSection(section), true) : buildSession(state.cards, Date.now(), ofModule(current.id));
   const total = queue.length, missed = new Set();
   let solved = 0;
 
@@ -293,10 +346,11 @@ function reviewView() {
   }
 
   function finish() {
-    const text = !total ? 'Ya viste todas las tarjetas de este módulo y ninguna toca hoy. Vuelve mañana o cambia de módulo.'
+    const text = !total && section ? 'Ya viste las tarjetas de esta sección y ninguna toca hoy.'
+      : !total ? 'Ya viste todas las tarjetas de este módulo y ninguna toca hoy. Vuelve mañana o cambia de módulo.'
       : missed.size ? `Acertaste ${total - missed.size} de ${total} a la primera. Las demás volverán en el próximo repaso.`
         : `Acertaste las ${total} a la primera. Cada una volverá más adelante.`;
-    main.innerHTML = `<section class="wrap review"><h1>${total ? 'Repaso terminado' : 'Estás al día'}</h1><p>${text}</p><div class="actions"><a class="button" href="#/">Ir al inicio</a></div></section>`;
+    main.innerHTML = `<section class="wrap review"><h1>${total ? 'Repaso terminado' : 'Estás al día'}</h1><p>${text}</p><div class="actions"><a class="button" href="${section ? '#/course' : '#/'}">${section ? 'Volver a mi curso' : 'Ir al inicio'}</a></div></section>`;
   }
   next();
 }
@@ -320,15 +374,21 @@ function route() {
   const owner = id && modules.find(find);
   if (owner && owner !== current) setModule(owner);
   const item = owner && find(owner);
+  if (!item) origin = null;
+  else if (lastHash.startsWith('#/course')) origin = lastHash;
+  lastHash = location.hash;
   if (item) view(item);
-  else if (section === 'flows') listView('Flujos', 'Avanza a tu ritmo. Primero verás el camino normal y después una falla.', lineList('flows', current.flows, (f) => f.summary, routeIcons));
-  else if (section === 'challenges') listView('Retos', 'Lee el caso y completa el camino, como en las preguntas del examen.', lineList('challenges', current.challenges, (c) => c.brief));
-  else if (section === 'compare') listView('Comparar', 'Pares que el examen usa para confundirte.', lineList('compare', current.comparisons, (c) => c.facts.map((f) => f.topic).join(', ')));
-  else if (section === 'review') reviewView();
+  else if (section === 'flows') listView('Flujos', 'Avanza a tu ritmo. Primero verás el camino normal y después una falla.', lineList('flows', current.flows));
+  else if (section === 'challenges') listView('Retos', 'Lee el caso y completa el camino, como en las preguntas del examen.', lineList('challenges', current.challenges));
+  else if (section === 'compare') listView('Comparar', 'Pares que el examen usa para confundirte.', lineList('compare', current.comparisons));
+  else if (section === 'course') courseView(id);
+  else if (section === 'review') reviewView(course.find((s) => s.id === id));
   else if (section === 'terms') termsView();
   else homeView();
-  document.querySelectorAll('nav a').forEach((a) => {
-    if (a.getAttribute('href') === `#/${sections[section] || section === 'terms' ? section : ''}`) a.setAttribute('aria-current', 'page');
+  const links = [...document.querySelectorAll('nav a')];
+  const active = links.find((a) => a.getAttribute('href') === `#/${section}`) ?? links[0];
+  links.forEach((a) => {
+    if (a === active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   on('[data-module]', (b) => {

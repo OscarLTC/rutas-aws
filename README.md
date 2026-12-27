@@ -14,6 +14,7 @@ A small PWA for studying AWS networking, security, high availability, storage an
 - **Challenges:** complete an architecture with the right service.
 - **Comparisons:** two similar services side by side, each with its own animation.
 - **Review:** 5-minute sessions with spaced repetition.
+- **My course:** pick the section you are on in the video course and see what to study before and after its lectures.
 
 The questions are original, not official AWS exam questions.
 
@@ -31,6 +32,7 @@ Every push to `main` runs the tests on Vercel and is deployed only if they pass.
 
 - `src/content/<module>/`: the learning content of each module: maps and flows, stations, challenges, comparisons, questions, terms and scenes.
 - `src/content/modules.mjs`: the list of modules. A new one also needs a home picture in `src/scenes.mjs`.
+- `src/content/course.mjs`: the order of the video course, and which items go before and after each section.
 - `src/app.mjs`: views and router.
 - `src/review.mjs`: spaced repetition (Leitner boxes: 1, 3, 7, 16 and 35 days).
 - `src/map.mjs` and `src/route.mjs`: the network map, the packet animation and its geometry.

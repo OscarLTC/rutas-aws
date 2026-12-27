@@ -38,10 +38,13 @@ export function dueCards(progress, now) {
     .sort((a, b) => progress[a.id].due - progress[b.id].due);
 }
 
-// Due cards from every module first, then unseen ones from the module being studied.
-export function buildSession(progress, now, moduleId, random = Math.random) {
-  const unseen = shuffle(cards.filter((c) => c.module === moduleId && !progress[c.id]), random);
-  return [...dueCards(progress, now), ...unseen].slice(0, SESSION_SIZE);
+export const ofModule = (id) => (card) => card.module === id;
+export const ofSection = (section) => (card) => section.questions.includes(card.id) || section.comparisons.includes(card.id.split(':')[0]);
+
+// Due cards first, then unseen ones that match. Due cards come from every module unless `only` is set.
+export function buildSession(progress, now, matches, only = false) {
+  const due = dueCards(progress, now).filter((c) => !only || matches(c));
+  return [...due, ...shuffle(cards.filter((c) => matches(c) && !progress[c.id]))].slice(0, SESSION_SIZE);
 }
 
 export const dayKey = (date) =>

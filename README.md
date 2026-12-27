@@ -2,9 +2,9 @@
 
 **[Live app →](https://rutas-aws.vercel.app)**
 
-A small PWA for studying AWS networking, security, high availability, storage and costs (Solutions Architect Associate). The interface is in Spanish and key terms stay in English. No framework, no build step, no dependencies.
+A small PWA for studying AWS networking, security, high availability, storage and costs, serverless and containers, data movement and migrations, and operations (Solutions Architect Associate). The interface is in Spanish and key terms stay in English. No framework, no build step, no dependencies.
 
-![Home screens of the four modules: networking, security, high availability, and data and costs](docs/modules.webp)
+![Home screens of four of the seven modules: networking, high availability, serverless and data movement](docs/modules.webp)
 
 ## How it teaches
 

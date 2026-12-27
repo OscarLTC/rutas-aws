@@ -101,4 +101,47 @@ function warehouseSvg() {
     ${underground([['person', 'Pedido'], ['cloudfront', 'Caché'], ['s3', 'S3'], ['archive', 'Archivo']])}</svg>`;
 }
 
-export const pictures = { vpc: citySvg, iam: gateSvg, resilience: kitchenSvg, data: warehouseSvg };
+// A harbour: a ship brings containers and the crane lowers one at a time.
+function harbourSvg() {
+  const box = (x, y, color) => `<g transform="translate(${x} ${y})"><rect width="38" height="17" rx="2" fill="${color}"/><path d="M8 4v9M15 4v9M23 4v9M30 4v9" stroke="#00352d" stroke-width="2" opacity=".35"/></g>`;
+  const wave = (y, dur) => `<path d="M-40 ${y}q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#5fb79c" stroke-width="3" opacity=".7"><animateTransform attributeName="transform" type="translate" values="0 0;40 0" dur="${dur}s" repeatCount="indefinite"/></path>`;
+  return `<svg class="city" viewBox="0 0 400 262" aria-hidden="true">
+    <circle cx="52" cy="34" r="15" fill="#e6f5c8"/><path d="M96 38h30M108 30h26M20 62h22" stroke="#0a5c50" stroke-width="6" stroke-linecap="round"/>
+    <g><path d="M12 116H196L182 150H30z" fill="#ff6f59"/><path d="M12 116H196l-3 8H15z" fill="#fff"/><rect x="22" y="78" width="26" height="38" rx="3" fill="#fff"/><path d="M27 86h16M27 94h16" stroke="#17708a" stroke-width="4"/><path d="M32 78V64h8v14" fill="#003029"/>
+      ${box(56, 99, '#e6b070')}${box(97, 99, '#5fb79c')}${box(56, 81, '#8fc3d6')}${box(138, 99, '#d9914a')}<animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="4s" repeatCount="indefinite"/></g>
+    ${wave(143, 5)}${wave(150, 7)}
+    <path d="M236 130H400V152H236z" fill="#003029"/><path d="M236 130H400" stroke="#5fb79c" stroke-width="3"/>
+    <path d="M264 130V26M330 130V26M264 60L330 26M264 94L330 60M150 26H372M264 26L297 6 330 26" stroke="#f2c14e" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    ${box(350, 113, '#8fc3d6')}${box(350, 95, '#e6b070')}
+    <g><path d="M19-50V0" stroke="#e6f5c8" stroke-width="2"/><rect x="12" y="-54" width="14" height="7" rx="2" fill="#fff"/><g>${box(0, 0, '#a97bff')}<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.62;.66;1" dur="9s" repeatCount="indefinite"/></g>
+      <animateTransform attributeName="transform" type="translate" values="158 78;158 78;278 78;278 112;278 112;278 78;158 78" keyTimes="0;.1;.42;.56;.66;.76;1" dur="9s" repeatCount="indefinite"/></g>
+    ${underground([['person', 'Usuario'], ['apigw', 'API'], ['lambda', 'Lambda'], ['dynamodb', 'Tabla']])}</svg>`;
+}
+
+// Moving day: a truck goes from the old house to a new one in the cloud.
+function movingSvg() {
+  const bird = (x, y) => `<path d="M${x} ${y}q5-6 9 0q5-6 9 0" fill="none" stroke="#5fb79c" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<svg class="city" viewBox="0 0 400 262" aria-hidden="true">
+    <path d="M100 152L170 78 226 132 262 100 330 152z" fill="#0a5c50"/>${bird(150, 40)}${bird(182, 54)}
+    <path d="M18 152V92L56 62l38 30v60z" fill="#d9914a"/><path d="M8 96L56 56l48 40" fill="none" stroke="#8f3f28" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><rect x="46" y="116" width="20" height="36" rx="2" fill="#00352d"/><rect x="26" y="102" width="14" height="14" rx="2" fill="#e6f5c8" opacity=".5"/><rect x="72" y="102" width="14" height="14" rx="2" fill="#e6f5c8" opacity=".5"/>
+    <path d="M296 70a24 24 0 01-2-46 32 32 0 0160-6 26 26 0 0130 52z" fill="#fff"/><path d="M314 70V46l24-18 24 18v24z" fill="#5fb79c"/><path d="M306 49l32-25 32 25" fill="none" stroke="#17708a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="331" y="50" width="14" height="20" rx="2" fill="#00352d"/>
+    <path class="under teal" d="M0 146H262C318 146 338 126 338 76" pathLength="1" style="stroke-width:7;stroke:#003029"/>
+    <g><g class="walk"><path d="M-34-34H8V-6h-42z" fill="#ff6f59"/><path d="M10-26h13l9 11v9H10z" fill="#fff"/><path d="M14-22h8l6 8H14z" fill="#17708a"/><path d="M-26-20h26" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="-22" cy="-4" r="7" fill="#10231f" stroke="#fff" stroke-width="2"/><circle cx="20" cy="-4" r="7" fill="#10231f" stroke="#fff" stroke-width="2"/>
+      <animateMotion path="M130 143H262C318 143 338 124 338 80" keyPoints="0;.45;1;1;0;0" keyTimes="0;.22;.45;.55;.92;1" calcMode="linear" dur="13s" repeatCount="indefinite"/></g>
+    ${underground([['office', 'Oficina'], ['dms', 'Mudanza'], ['s3', 'S3'], ['chart', 'Tablero']])}</svg>`;
+}
+
+// An airport: the tower sweeps its beacon while planes take off.
+function airportSvg() {
+  const plane = '<path d="M-30-6H14c12 0 20 5 20 10s-8 6-20 6H-20c-8 0-10-8-10-16z" fill="#fff"/><path d="M-30-6l-8-18h10l12 18zM-4 6l-14 18h10L14 6z" fill="#ff6f59"/><path d="M-14 0h.1M-4 0h.1M6 0h.1M16 0h.1" stroke="#17708a" stroke-width="5" stroke-linecap="round"/>';
+  return `<svg class="city" viewBox="0 0 400 262" aria-hidden="true">
+    <path d="M214 34h44M232 24h34M150 66h30M352 84h28" stroke="#0a5c50" stroke-width="7" stroke-linecap="round"/>
+    <path d="M120 152v-34q60-26 130 0v34z" fill="#0a5c50"/><path d="M134 128h102" stroke="#e6f5c8" stroke-width="8" stroke-dasharray="12 7" opacity=".6"/>
+    <path d="M52 152l7-86h26l7 86z" fill="#c5d6cf"/><path d="M36 38h72l-10 30H46z" fill="#17708a"/><path d="M42 44h60M60 40v26M84 40v26" stroke="#8fc3d6" stroke-width="3"/><rect x="38" y="30" width="68" height="9" rx="3" fill="#fff"/><path d="M72 30V14" stroke="#fff" stroke-width="4"/>
+    <circle cx="72" cy="12" r="5" fill="#ff6f59"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+    <path d="M0 146H400" stroke="#003029" stroke-width="13"/><path d="M6 146H400" stroke="#e6f5c8" stroke-width="2.5" stroke-dasharray="16 12"/>
+    <g>${plane}<animateMotion path="M-50 128H190C270 128 330 80 460 10" rotate="auto" keyPoints="0;.35;1;1" keyTimes="0;.35;.75;1" calcMode="linear" dur="10s" repeatCount="indefinite"/></g>
+    ${underground([['person', 'Usuario'], ['route53', 'DNS'], ['ec2', 'EC2'], ['cloudwatch', 'Alarma']])}</svg>`;
+}
+
+export const pictures = { vpc: citySvg, iam: gateSvg, resilience: kitchenSvg, data: warehouseSvg, serverless: harbourSvg, movement: movingSvg, operations: airportSvg };

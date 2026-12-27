@@ -3,7 +3,7 @@ import { disc, glyph } from './icons.mjs';
 import { edgePoints, findEdge, trips, toPath } from './route.mjs';
 
 const WIDTH = 360, HEIGHT = 34;
-const pillWidth = (n) => 50 + n.label.length * 7.4;
+const pillWidth = (n) => 52 + n.label.length * 7.5;
 const ENVELOPE = '<g class="envelope"><rect x="-12" y="-8.5" width="24" height="17" rx="3"/><path d="M-11-7 0 2 11-7"/></g>';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 

@@ -396,6 +396,9 @@ function route() {
     transition(() => { route(); $(`[data-module=${b.dataset.module}]`).focus({ preventScroll: true }); });
   });
   scrollTo(0, 0);
+  // Bring the current module into view inside its scrolling row.
+  const tab = $('.switch [aria-pressed=true]');
+  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - (tab.parentNode.clientWidth - tab.offsetWidth) / 2;
   settle();
 }
 

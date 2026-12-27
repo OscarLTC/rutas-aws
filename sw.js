@@ -1,9 +1,9 @@
 // Network first, so updates arrive at once; the cache answers when offline or slow.
-const CACHE = 'aws-routes-v7';
+const CACHE = 'aws-routes-v8';
 const FILES = [
   './index.html', './styles.css', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
-  './src/app.mjs', './src/review.mjs', './src/route.mjs', './src/icons.mjs', './src/map.mjs', './src/scenes.mjs', './src/store.mjs',
+  './src/app.mjs', './src/review.mjs', './src/route.mjs', './src/icons.mjs', './src/map.mjs', './src/scenes.mjs', './src/store.mjs', './src/backup.mjs',
   './src/content/modules.mjs', './src/content/course.mjs',
   './src/content/vpc/flows.mjs', './src/content/vpc/stations.mjs', './src/content/vpc/challenges.mjs', './src/content/vpc/comparisons.mjs', './src/content/vpc/questions.mjs', './src/content/vpc/terms.mjs', './src/content/vpc/scenes.mjs',
   './src/content/iam/flows.mjs', './src/content/iam/stations.mjs', './src/content/iam/challenges.mjs', './src/content/iam/comparisons.mjs', './src/content/iam/questions.mjs', './src/content/iam/terms.mjs', './src/content/iam/scenes.mjs',

@@ -5,6 +5,7 @@ import { badge, symbol } from './icons.mjs';
 import { mapSvg, createMap } from './map.mjs';
 import { sceneSvg, pictures } from './scenes.mjs';
 import { state, save } from './store.mjs';
+import { toBackup, parseBackup, mergeProgress } from './backup.mjs';
 
 const main = document.querySelector('#main');
 const $ = (selector) => main.querySelector(selector);
@@ -107,7 +108,49 @@ function homeView() {
     ${row('#/challenges', 'Retos', 'Completa la arquitectura con el servicio correcto.', doneCount('challenges', challenges), challenges.length)}
     ${row('#/compare', 'Comparar', 'Distingue los servicios que más se confunden.', doneCount('compare', comparisons), comparisons.length)}
     ${row('#/terms', 'Términos', 'Las palabras en inglés que verás en el curso y el examen.')}
-    </ol></section>`;
+    </ol>
+    <div class="backup"><h2>Copia de tu progreso</h2><p>Tu avance solo se guarda en este equipo. Exporta una copia de vez en cuando o para pasarlo a otro.</p>
+    <div class="actions"><button id="export" class="ghost">Exportar</button><button id="import" class="ghost">Importar</button></div>
+    <input id="backup-file" type="file" accept="application/json,.json" aria-label="Archivo de copia" hidden><p id="backup-status" role="status"></p></div></section>`;
+  on('#export', exportProgress);
+  on('#import', () => $('#backup-file').click());
+  $('#backup-file').addEventListener('change', (e) => importProgress(e.target));
+}
+
+const backupStatus = (text) => { const el = $('#backup-status'); if (el) el.textContent = text; };
+
+async function exportProgress() {
+  const file = new File([toBackup(state)], `rutas-aws-${dayKey(new Date())}.json`, { type: 'application/json' });
+  // Phones offer their share sheet, which can save to files or send elsewhere.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return backupStatus('Copia lista. Guárdala en un lugar que puedas encontrar.');
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  const url = URL.createObjectURL(file);
+  Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  backupStatus('Copia creada. Búscala en tus descargas.');
+}
+
+async function importProgress(input) {
+  const [file] = input.files;
+  if (!file) return;
+  const backup = parseBackup(await file.text().catch(() => ''));
+  input.value = '';
+  if (!backup) return backupStatus('Ese archivo no es una copia de Rutas AWS. Tu progreso sigue igual.');
+  Object.assign(state, mergeProgress(state, backup));
+  save();
+  showStreak();
+  if (!$('#backup-status')) return;
+  homeView();
+  bindModuleSwitch();
+  settle();
+  backupStatus('Listo. Sumamos la copia a tu progreso.');
+  $('#import').focus({ preventScroll: true });
 }
 
 const courseSection = () => course.find((s) => s.id === state.course);
@@ -364,6 +407,16 @@ function termsView() {
 
 const sections = { flows: ['flows', flowView], challenges: ['challenges', challengeView], compare: ['comparisons', compareView] };
 
+function bindModuleSwitch() {
+  on('[data-module]', (b) => {
+    setModule(modules.find((m) => m.id === b.dataset.module));
+    transition(() => { route(); $(`[data-module=${b.dataset.module}]`).focus({ preventScroll: true }); });
+  });
+  // Bring the current module into view inside its scrolling row.
+  const tab = $('.switch [aria-pressed=true]');
+  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - (tab.parentNode.clientWidth - tab.offsetWidth) / 2;
+}
+
 function route() {
   cleanup();
   cleanup = () => {};
@@ -391,14 +444,8 @@ function route() {
     if (a === active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  on('[data-module]', (b) => {
-    setModule(modules.find((m) => m.id === b.dataset.module));
-    transition(() => { route(); $(`[data-module=${b.dataset.module}]`).focus({ preventScroll: true }); });
-  });
+  bindModuleSwitch();
   scrollTo(0, 0);
-  // Bring the current module into view inside its scrolling row.
-  const tab = $('.switch [aria-pressed=true]');
-  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - (tab.parentNode.clientWidth - tab.offsetWidth) / 2;
   settle();
 }
 

@@ -6,6 +6,7 @@ import { modules } from '../src/content/modules.mjs';
 import { course } from '../src/content/course.mjs';
 import { iconColor, glyph } from '../src/icons.mjs';
 import { pictures } from '../src/scenes.mjs';
+import { toBackup, parseBackup, mergeProgress } from '../src/backup.mjs';
 import { trips } from '../src/route.mjs';
 
 const DAY = 86_400_000;
@@ -100,6 +101,26 @@ test('a section review uses only the cards of that section', () => {
   const session = buildSession({ [other.id]: { box: 1, due: 0 } }, 100, ofSection(section), true);
   assert.equal(session.length, SESSION_SIZE);
   assert.ok(session.every(ofSection(section)));
+});
+
+test('a backup survives a round trip and rejects other files', () => {
+  const progress = { cards: { a: { box: 2, due: 5 } }, done: { 'flows:x': true }, days: ['2026-12-27'], course: '9' };
+  assert.deepEqual(parseBackup(toBackup(progress)), progress);
+  for (const text of ['', 'null', '[]', '{}', '{"app":"other","version":1,"cards":{},"done":{},"days":[]}']) assert.equal(parseBackup(text), null, text);
+  const dirty = parseBackup(JSON.stringify({ app: 'aws-routes', version: 1, cards: { a: { box: 9, due: 1 }, b: { box: 1, due: 'x' }, c: null }, done: { z: 'yes' }, days: [3, 'today'], course: 4 }));
+  assert.deepEqual(dirty, { cards: {}, done: {}, days: [], course: null });
+});
+
+test('importing merges without losing progress', () => {
+  const mine = { cards: { a: { box: 0, due: 10 * DAY }, b: { box: 3, due: 8 * DAY } }, done: { x: true }, days: ['2026-12-27'], course: '9' };
+  const backup = { cards: { a: { box: 3, due: 12 * DAY }, b: { box: 1, due: 6 * DAY }, c: { box: 1, due: 1 } }, done: { y: true }, days: ['2026-12-26', '2026-12-27'], course: '7' };
+  const merged = mergeProgress(mine, backup);
+  // `a` was missed here after the backup, and `b` was reviewed later in the backup.
+  assert.deepEqual(merged.cards, { a: mine.cards.a, b: backup.cards.b, c: backup.cards.c });
+  assert.deepEqual(merged.done, { x: true, y: true });
+  assert.deepEqual(merged.days, ['2026-12-26', '2026-12-27']);
+  assert.equal(merged.course, '9');
+  assert.equal(mergeProgress({ ...mine, course: null }, backup).course, '7');
 });
 
 test('every icon in use exists', () => {

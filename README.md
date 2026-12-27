@@ -39,4 +39,4 @@ Every push to `main` runs the tests on Vercel and is deployed only if they pass.
 - `src/scenes.mjs` and `src/icons.mjs`: looping illustrations and icons.
 - `sw.js`: offline cache. New files must be added to `FILES`; a test checks this.
 
-Progress is stored in the browser's `localStorage`, so it does not sync between devices.
+Progress is stored in the browser's `localStorage`, so it does not sync between devices. The home page can export it to a file and import it elsewhere; importing merges both (`src/backup.mjs`).

@@ -25,7 +25,7 @@ npm run dev:lan  # also reachable from a phone on the same Wi-Fi
 npm test
 ```
 
-Every push to `main` is deployed to Vercel. Installing the app on a phone and using it offline needs HTTPS, so use the live URL for that.
+Every push to `main` runs the tests on Vercel and is deployed only if they pass. The build command in `vercel.json` copies the app to `dist`; a new top-level file or folder must be added there. Installing the app on a phone and using it offline needs HTTPS, so use the live URL for that.
 
 ## Structure
 
